@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Staff AI Survey | Willington Prep</title>
+<style>
+  :root {
+    --navy: #1f2f4d;
+    --navy-soft: #2e4470;
+    --accent: #b08d3c;
+    --bg: #f4f2ed;
+    --card: #ffffff;
+    --ink: #1d2433;
+    --muted: #5d6576;
+    --line: #dcd8cf;
+    --sel: #e8edf6;
+    --err: #a3261d;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .progress { position: sticky; top: 0; z-index: 10; height: 5px; background: var(--line); }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  header.top { background: var(--navy); color: #fff; padding: 36px 16px 32px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .school { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #d9c48f; margin: 0 0 6px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(28px, 5vw, 38px); line-height: 1.15; margin: 0; }
+  main { padding: 24px 16px 64px; }
+  .intro { background: var(--card); border-radius: var(--radius); border: 1px solid var(--line); padding: 22px 24px; margin-bottom: 28px; }
+  .intro p { margin: 0 0 12px; }
+  .intro p:last-child { margin-bottom: 0; }
+  .notice { border-left: 4px solid var(--accent); background: #faf6ec; padding: 10px 14px; border-radius: 4px; }
+  section { margin-bottom: 32px; }
+  h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 24px; color: var(--navy); margin: 0 0 14px; }
+  h2 .sec { display: block; font-family: inherit; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  fieldset.q { border: 1px solid var(--line); background: var(--card); border-radius: var(--radius); padding: 20px 22px 18px; margin: 0 0 14px; min-width: 0; }
+  fieldset.q.invalid { border-color: var(--err); box-shadow: 0 0 0 1px var(--err); }
+  legend { float: left; width: 100%; padding: 0; font-weight: 600; font-size: 17px; margin-bottom: 12px; }
+  legend + * { clear: both; }
+  .num { color: var(--navy-soft); }
+  .hint { color: var(--muted); font-size: 14.5px; margin: -4px 0 12px; clear: both; }
+  .opts { display: grid; gap: 8px; clear: both; }
+  .opt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; transition: background .15s, border-color .15s; }
+  .opt:hover { border-color: var(--navy-soft); }
+  .opt input { margin: 3px 0 0; width: 18px; height: 18px; accent-color: var(--navy); flex: none; }
+  .opt:has(input:checked) { background: var(--sel); border-color: var(--navy-soft); }
+  .other-wrap { margin: 2px 0 0 40px; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; color: inherit; padding: 10px 12px; border: 1px solid #c4bfb3; border-radius: 8px; background: #fff; clear: both; display: block;
+  }
+  input[type=text]:focus, textarea:focus { outline: 2px solid var(--navy-soft); outline-offset: 1px; border-color: transparent; }
+  textarea { resize: vertical; min-height: 120px; }
+  .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; clear: both; }
+  .scale-pt { display: block; cursor: pointer; }
+  .scale-pt input, .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .scale-pt span { display: flex; align-items: center; justify-content: center; height: 48px; border: 1px solid var(--line); border-radius: 8px; font-weight: 600; font-size: 18px; transition: background .15s, border-color .15s; }
+  .scale-pt:hover span { border-color: var(--navy-soft); }
+  .scale-pt input:checked + span { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .scale-pt input:focus-visible + span, .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .scale-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .grid-row { padding: 12px 0; border-top: 1px solid var(--line); clear: both; }
+  .grid-row:first-of-type { border-top: 0; }
+  .grid-label { font-size: 15.5px; margin-bottom: 8px; }
+  .grid-row.missing .grid-label { color: var(--err); }
+  .segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .seg { display: block; cursor: pointer; }
+  .seg span { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 42px; padding: 6px 6px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; line-height: 1.25; transition: background .15s, border-color .15s; }
+  .seg:hover span { border-color: var(--navy-soft); }
+  .seg input:checked + span { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .err { color: var(--err); font-size: 14.5px; margin: 10px 0 0; min-height: 0; }
+  .err:empty { display: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hidden-field { display: none; }
+  .submit-row { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  button[type=submit] { font: inherit; font-weight: 600; font-size: 17px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 14px 32px; cursor: pointer; }
+  button[type=submit]:hover { background: var(--navy-soft); }
+  button[type=submit]:disabled { opacity: .6; cursor: wait; }
+  .form-err { color: var(--err); margin: 0; }
+  .thanks { display: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 40px 28px; text-align: center; }
+  .thanks h2 { font-size: 28px; }
+  .done .thanks { display: block; }
+  .done form, .done .intro { display: none; }
+  .back { display: inline-block; color: #d9c48f; text-decoration: none; font-size: 14px; margin-bottom: 18px; }
+  .back:hover { color: #fff; }
+  .home-btn { display: inline-block; margin-top: 8px; background: var(--navy); color: #fff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; }
+  footer a { color: inherit; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; padding: 0 16px 32px; }
+  @media (max-width: 560px) {
+    fieldset.q { padding: 16px 14px 14px; }
+    .segs { grid-template-columns: repeat(2, 1fr); }
+    .intro { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><div id="bar"></div></div>
+<header class="top">
+  <div class="wrap">
+    <a class="back" href="/">&larr; All staff surveys</a>
+    <p class="school">Willington Prep</p>
+    <h1>Staff Survey: How We Use AI</h1>
+  </div>
+</header>
+
+<main>
+  <div class="wrap" id="page">
+    <div class="intro">
+      <p>Thank you for taking a few minutes to complete this survey. It should take around ten minutes.</p>
+      <p>We know that many colleagues are already using AI in thoughtful and creative ways, and that others have barely started or prefer not to. Both are fine. This survey is not a measure of performance and there are no right answers. We simply want an honest picture of where we are as a staff, so that any training and shared resources we produce are genuinely useful to you.</p>
+      <p class="notice">Please do not include pupil names or other personal information in any of your answers.</p>
+    </div>
+
+    <form name="staff-ai-survey" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" id="survey" novalidate>
+      <input type="hidden" name="form-name" value="staff-ai-survey">
+      <p class="hidden-field"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+<section>
+<h2><span class="sec">Section A</span> About you</h2>
+<fieldset class="q">
+<legend><span class="num">1.</span> Which best describes your role?</legend>
+<div class="opts">
+<label class="opt" for="role_0"><input type="radio" id="role_0" name="role" value="Pre-prep teacher" required><span>Pre-prep teacher</span></label>
+<label class="opt" for="role_1"><input type="radio" id="role_1" name="role" value="Prep form or class teacher"><span>Prep form or class teacher</span></label>
+<label class="opt" for="role_2"><input type="radio" id="role_2" name="role" value="Subject specialist teacher"><span>Subject specialist teacher</span></label>
+<label class="opt" for="role_3"><input type="radio" id="role_3" name="role" value="Teaching assistant or support staff"><span>Teaching assistant or support staff</span></label>
+<label class="opt" for="role_4"><input type="radio" id="role_4" name="role" value="Senior leadership"><span>Senior leadership</span></label>
+<label class="opt" for="role_5"><input type="radio" id="role_5" name="role" value="Other"><span>Other</span></label>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+<fieldset class="q">
+<legend><span class="num">2.</span> Your name (optional)</legend>
+<p class="hint">You only need to give your name if you are happy for us to follow up with you, for example if you have practice to share.</p>
+<label class="sr" for="name">Your name</label>
+<input type="text" id="name" name="name" autocomplete="name" maxlength="120">
+</fieldset>
+</section>
+
+<section>
+<h2><span class="sec">Section B</span> Your current use</h2>
+<fieldset class="q">
+<legend><span class="num">3.</span> How often do you use AI tools for school work?</legend>
+<div class="opts">
+<label class="opt" for="frequency_0"><input type="radio" id="frequency_0" name="frequency" value="Never" required><span>Never</span></label>
+<label class="opt" for="frequency_1"><input type="radio" id="frequency_1" name="frequency" value="Occasionally (less than once a week)"><span>Occasionally (less than once a week)</span></label>
+<label class="opt" for="frequency_2"><input type="radio" id="frequency_2" name="frequency" value="Weekly"><span>Weekly</span></label>
+<label class="opt" for="frequency_3"><input type="radio" id="frequency_3" name="frequency" value="Most days"><span>Most days</span></label>
+<label class="opt" for="frequency_4"><input type="radio" id="frequency_4" name="frequency" value="Every day"><span>Every day</span></label>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+<fieldset class="q" data-check-group="tools" data-min="1">
+<legend><span class="num">4.</span> Which AI tools do you use for school work? Tick all that apply.</legend>
+<div class="opts">
+<label class="opt" for="tools_0"><input type="checkbox" id="tools_0" name="tools" value="Claude"><span>Claude</span></label>
+<label class="opt" for="tools_1"><input type="checkbox" id="tools_1" name="tools" value="ChatGPT"><span>ChatGPT</span></label>
+<label class="opt" for="tools_2"><input type="checkbox" id="tools_2" name="tools" value="Google Gemini"><span>Google Gemini</span></label>
+<label class="opt" for="tools_3"><input type="checkbox" id="tools_3" name="tools" value="Microsoft Copilot"><span>Microsoft Copilot</span></label>
+<label class="opt" for="tools_4"><input type="checkbox" id="tools_4" name="tools" value="Otter.ai or another transcription tool"><span>Otter.ai or another transcription tool</span></label>
+<label class="opt" for="tools_5"><input type="checkbox" id="tools_5" name="tools" value="AI features built into other platforms"><span>AI features built into other platforms</span></label>
+<label class="opt" for="tools_6"><input type="checkbox" id="tools_6" name="tools" value="None" data-exclusive="1"><span>None</span></label>
+<label class="opt" for="tools_7"><input type="checkbox" id="tools_7" name="tools" value="Other (please state)" data-other="tools_other"><span>Other (please state)</span></label>
+<div class="other-wrap" id="tools_other_wrap" hidden><label class="sr" for="tools_other">Please state</label><input type="text" id="tools_other" name="tools_other" placeholder="Please state" maxlength="300"></div>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+<fieldset class="q">
+<legend><span class="num">5.</span> Do you currently have a Claude account you can use for school work?</legend>
+<div class="opts">
+<label class="opt" for="claude_account_0"><input type="radio" id="claude_account_0" name="claude_account" value="Yes, and I use Projects" required><span>Yes, and I use Projects</span></label>
+<label class="opt" for="claude_account_1"><input type="radio" id="claude_account_1" name="claude_account" value="Yes, but I do not use Projects"><span>Yes, but I do not use Projects</span></label>
+<label class="opt" for="claude_account_2"><input type="radio" id="claude_account_2" name="claude_account" value="No, I have had problems setting one up (for example phone number verification)"><span>No, I have had problems setting one up (for example phone number verification)</span></label>
+<label class="opt" for="claude_account_3"><input type="radio" id="claude_account_3" name="claude_account" value="No, I have not tried"><span>No, I have not tried</span></label>
+<label class="opt" for="claude_account_4"><input type="radio" id="claude_account_4" name="claude_account" value="Not sure"><span>Not sure</span></label>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+<fieldset class="q">
+<legend><span class="num">6.</span> Overall, how confident do you feel using AI for your work?</legend>
+<div class="scale"><label class="scale-pt" for="confidence_1"><input type="radio" id="confidence_1" name="confidence" value="1" required><span>1</span></label><label class="scale-pt" for="confidence_2"><input type="radio" id="confidence_2" name="confidence" value="2"><span>2</span></label><label class="scale-pt" for="confidence_3"><input type="radio" id="confidence_3" name="confidence" value="3"><span>3</span></label><label class="scale-pt" for="confidence_4"><input type="radio" id="confidence_4" name="confidence" value="4"><span>4</span></label><label class="scale-pt" for="confidence_5"><input type="radio" id="confidence_5" name="confidence" value="5"><span>5</span></label></div>
+<div class="scale-ends"><span>Not at all confident</span><span>Very confident</span></div>
+<p class="err" role="alert"></p>
+</fieldset>
+</section>
+
+<section>
+<h2><span class="sec">Section C</span> What you use it for</h2>
+<fieldset class="q grid">
+<legend><span class="num">7.</span> How often do you use AI for each of the following?</legend>
+<p class="hint">Please choose one answer for each row.</p>
+<div class="grid-row" role="radiogroup" aria-label="Lesson planning"><div class="grid-label">Lesson planning</div><div class="segs"><label class="seg" for="use_lesson_planning_0"><input type="radio" id="use_lesson_planning_0" name="use_lesson_planning" value="Not at all" required><span>Not at all</span></label><label class="seg" for="use_lesson_planning_1"><input type="radio" id="use_lesson_planning_1" name="use_lesson_planning" value="Tried once or twice"><span>Tried once or twice</span></label><label class="seg" for="use_lesson_planning_2"><input type="radio" id="use_lesson_planning_2" name="use_lesson_planning" value="Sometimes"><span>Sometimes</span></label><label class="seg" for="use_lesson_planning_3"><input type="radio" id="use_lesson_planning_3" name="use_lesson_planning" value="Regularly"><span>Regularly</span></label></div></div><div class="grid-row" role="radiogroup" aria-label="Creating resources (worksheets, slides, quizzes)"><div class="grid-label">Creating resources (worksheets, slides, quizzes)</div><div class="segs"><label class="seg" for="use_creating_resources_0"><input type="radio" id="use_creating_resources_0" name="use_creating_resources" value="Not at all" required><span>Not at all</span></label><label class="seg" for="use_creating_resources_1"><input type="radio" id="use_creating_resources_1" name="use_creating_resources" value="Tried once or twice"><span>Tried once or twice</span></label><label class="seg" for="use_creating_resources_2"><input type="radio" id="use_creating_resources_2" name="use_creating_resources" value="Sometimes"><span>Sometimes</span></label><label class="seg" for="use_creating_resources_3"><input type="radio" id="use_creating_resources_3" name="use_creating_resources" value="Regularly"><span>Regularly</span></label></div></div><div class="grid-row" role="radiogroup" aria-label="Adapting work, differentiation (SEND, EAL, extension)"><div class="grid-label">Adapting work, differentiation (SEND, EAL, extension)</div><div class="segs"><label class="seg" for="use_adapting_work_0"><input type="radio" id="use_adapting_work_0" name="use_adapting_work" value="Not at all" required><span>Not at all</span></label><label class="seg" for="use_adapting_work_1"><input type="radio" id="use_adapting_work_1" name="use_adapting_work" value="Tried once or twice"><span>Tried once or twice</span></label><label class="seg" for="use_adapting_work_2"><input type="radio" id="use_adapting_work_2" name="use_adapting_work" value="Sometimes"><span>Sometimes</span></label><label class="seg" for="use_adapting_work_3"><input type="radio" id="use_adapting_work_3" name="use_adapting_work" value="Regularly"><span>Regularly</span></label></div></div><div class="grid-row" role="radiogroup" aria-label="Report writing"><div class="grid-label">Report writing</div><div class="segs"><label class="seg" for="use_report_writing_0"><input type="radio" id="use_report_writing_0" name="use_report_writing" value="Not at all" required><span>Not at all</span></label><label class="seg" for="use_report_writing_1"><input type="radio" id="use_report_writing_1" name="use_report_writing" value="Tried once or twice"><span>Tried once or twice</span></label><label class="seg" for="use_report_writing_2"><input type="radio" id="use_report_writing_2" name="use_report_writing" value="Sometimes"><span>Sometimes</span></label><label class="seg" for="use_report_writing_3"><input type="radio" id="use_report_writing_3" name="use_report_writing" value="Regularly"><span>Regularly</span></label></div></div><div class="grid-row" role="radiogroup" aria-label="Emails and parent communication"><div class="grid-label">Emails and parent communication</div><div class="segs"><label class="seg" for="use_emails_parents_0"><input type="radio" id="use_emails_parents_0" name="use_emails_parents" value="Not at all" required><span>Not at all</span></label><label class="seg" for="use_emails_parents_1"><input type="radio" id="use_emails_parents_1" name="use_emails_parents" value="Tried once or twice"><span>Tried once or twice</span></label><label class="seg" for="use_emails_parents_2"><input type="radio" id="use_emails_parents_2" name="use_emails_parents" value="Sometimes"><span>Sometimes</span></label><label class="seg" for="use_emails_parents_3"><input type="radio" id="use_emails_parents_3" name="use_emails_parents" value="Regularly"><span>Regularly</span></label></div></div><div class="grid-row" role="radiogroup" aria-label="Tracking, assessment or marking"><div class="grid-label">Tracking, assessment or marking</div><div class="segs"><label class="seg" for="use_tracking_assessment_0"><input type="radio" id="use_tracking_assessment_0" name="use_tracking_assessment" value="Not at all" required><span>Not at all</span></label><label class="seg" for="use_tracking_assessment_1"><input type="radio" id="use_tracking_assessment_1" name="use_tracking_assessment" value="Tried once or twice"><span>Tried once or twice</span></label><label class="seg" for="use_tracking_assessment_2"><input type="radio" id="use_tracking_assessment_2" name="use_tracking_assessment" value="Sometimes"><span>Sometimes</span></label><label class="seg" for="use_tracking_assessment_3"><input type="radio" id="use_tracking_assessment_3" name="use_tracking_assessment" value="Regularly"><span>Regularly</span></label></div></div><div class="grid-row" role="radiogroup" aria-label="General admin (letters, risk assessments, newsletters)"><div class="grid-label">General admin (letters, risk assessments, newsletters)</div><div class="segs"><label class="seg" for="use_general_admin_0"><input type="radio" id="use_general_admin_0" name="use_general_admin" value="Not at all" required><span>Not at all</span></label><label class="seg" for="use_general_admin_1"><input type="radio" id="use_general_admin_1" name="use_general_admin" value="Tried once or twice"><span>Tried once or twice</span></label><label class="seg" for="use_general_admin_2"><input type="radio" id="use_general_admin_2" name="use_general_admin" value="Sometimes"><span>Sometimes</span></label><label class="seg" for="use_general_admin_3"><input type="radio" id="use_general_admin_3" name="use_general_admin" value="Regularly"><span>Regularly</span></label></div></div><div class="grid-row" role="radiogroup" aria-label="Checking subject knowledge or researching"><div class="grid-label">Checking subject knowledge or researching</div><div class="segs"><label class="seg" for="use_subject_research_0"><input type="radio" id="use_subject_research_0" name="use_subject_research" value="Not at all" required><span>Not at all</span></label><label class="seg" for="use_subject_research_1"><input type="radio" id="use_subject_research_1" name="use_subject_research" value="Tried once or twice"><span>Tried once or twice</span></label><label class="seg" for="use_subject_research_2"><input type="radio" id="use_subject_research_2" name="use_subject_research" value="Sometimes"><span>Sometimes</span></label><label class="seg" for="use_subject_research_3"><input type="radio" id="use_subject_research_3" name="use_subject_research" value="Regularly"><span>Regularly</span></label></div></div>
+<p class="err" role="alert"></p>
+</fieldset>
+<fieldset class="q" data-check-group="features_tried" data-min="1">
+<legend><span class="num">8.</span> Which of these have you tried? Tick all that apply.</legend>
+<div class="opts">
+<label class="opt" for="features_tried_0"><input type="checkbox" id="features_tried_0" name="features_tried" value="Projects (a workspace with its own instructions and documents)"><span>Projects (a workspace with its own instructions and documents)</span></label>
+<label class="opt" for="features_tried_1"><input type="checkbox" id="features_tried_1" name="features_tried" value="Personal instructions in account settings"><span>Personal instructions in account settings</span></label>
+<label class="opt" for="features_tried_2"><input type="checkbox" id="features_tried_2" name="features_tried" value="Uploading documents for the AI to work from"><span>Uploading documents for the AI to work from</span></label>
+<label class="opt" for="features_tried_3"><input type="checkbox" id="features_tried_3" name="features_tried" value="Giving the AI a role, for example “You are a qualified teacher in England”"><span>Giving the AI a role, for example “You are a qualified teacher in England”</span></label>
+<label class="opt" for="features_tried_4"><input type="checkbox" id="features_tried_4" name="features_tried" value="Voice dictation instead of typing"><span>Voice dictation instead of typing</span></label>
+<label class="opt" for="features_tried_5"><input type="checkbox" id="features_tried_5" name="features_tried" value="Creating slide decks or documents"><span>Creating slide decks or documents</span></label>
+<label class="opt" for="features_tried_6"><input type="checkbox" id="features_tried_6" name="features_tried" value="Working through a task as a conversation rather than a single request"><span>Working through a task as a conversation rather than a single request</span></label>
+<label class="opt" for="features_tried_7"><input type="checkbox" id="features_tried_7" name="features_tried" value="None of these" data-exclusive="1"><span>None of these</span></label>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+<fieldset class="q">
+<legend><span class="num">9.</span> Roughly how much time does AI save you in a typical week?</legend>
+<div class="opts">
+<label class="opt" for="time_saved_0"><input type="radio" id="time_saved_0" name="time_saved" value="None" required><span>None</span></label>
+<label class="opt" for="time_saved_1"><input type="radio" id="time_saved_1" name="time_saved" value="Less than 30 minutes"><span>Less than 30 minutes</span></label>
+<label class="opt" for="time_saved_2"><input type="radio" id="time_saved_2" name="time_saved" value="30 minutes to 1 hour"><span>30 minutes to 1 hour</span></label>
+<label class="opt" for="time_saved_3"><input type="radio" id="time_saved_3" name="time_saved" value="1 to 2 hours"><span>1 to 2 hours</span></label>
+<label class="opt" for="time_saved_4"><input type="radio" id="time_saved_4" name="time_saved" value="More than 2 hours"><span>More than 2 hours</span></label>
+<label class="opt" for="time_saved_5"><input type="radio" id="time_saved_5" name="time_saved" value="I do not know"><span>I do not know</span></label>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+</section>
+
+<section>
+<h2><span class="sec">Section D</span> Report writing</h2>
+<fieldset class="q">
+<legend><span class="num">10.</span> How are you planning to approach this term’s reports?</legend>
+<div class="opts">
+<label class="opt" for="reports_approach_0"><input type="radio" id="reports_approach_0" name="reports_approach" value="Without AI" required><span>Without AI</span></label>
+<label class="opt" for="reports_approach_1"><input type="radio" id="reports_approach_1" name="reports_approach" value="Using AI only to check spelling, grammar and length"><span>Using AI only to check spelling, grammar and length</span></label>
+<label class="opt" for="reports_approach_2"><input type="radio" id="reports_approach_2" name="reports_approach" value="Using AI to draft from my own notes, then editing"><span>Using AI to draft from my own notes, then editing</span></label>
+<label class="opt" for="reports_approach_3"><input type="radio" id="reports_approach_3" name="reports_approach" value="Not yet decided"><span>Not yet decided</span></label>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+<fieldset class="q">
+<legend><span class="num">11.</span> Would short videos showing how colleagues use AI to write reports be useful to you?</legend>
+<div class="opts">
+<label class="opt" for="report_videos_0"><input type="radio" id="report_videos_0" name="report_videos" value="Yes" required><span>Yes</span></label>
+<label class="opt" for="report_videos_1"><input type="radio" id="report_videos_1" name="report_videos" value="Maybe"><span>Maybe</span></label>
+<label class="opt" for="report_videos_2"><input type="radio" id="report_videos_2" name="report_videos" value="No"><span>No</span></label>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+</section>
+
+<section>
+<h2><span class="sec">Section E</span> Concerns and support</h2>
+<fieldset class="q" data-check-group="concerns" data-min="1">
+<legend><span class="num">12.</span> Do any of these concern you? Tick all that apply.</legend>
+<div class="opts">
+<label class="opt" for="concerns_0"><input type="checkbox" id="concerns_0" name="concerns" value="Data protection and pupil privacy"><span>Data protection and pupil privacy</span></label>
+<label class="opt" for="concerns_1"><input type="checkbox" id="concerns_1" name="concerns" value="Accuracy and errors in what AI produces"><span>Accuracy and errors in what AI produces</span></label>
+<label class="opt" for="concerns_2"><input type="checkbox" id="concerns_2" name="concerns" value="Writing that sounds generic or not like me"><span>Writing that sounds generic or not like me</span></label>
+<label class="opt" for="concerns_3"><input type="checkbox" id="concerns_3" name="concerns" value="How parents might view AI-assisted work"><span>How parents might view AI-assisted work</span></label>
+<label class="opt" for="concerns_4"><input type="checkbox" id="concerns_4" name="concerns" value="Not knowing where to start"><span>Not knowing where to start</span></label>
+<label class="opt" for="concerns_5"><input type="checkbox" id="concerns_5" name="concerns" value="Finding the time to learn"><span>Finding the time to learn</span></label>
+<label class="opt" for="concerns_6"><input type="checkbox" id="concerns_6" name="concerns" value="It does not suit the way I work"><span>It does not suit the way I work</span></label>
+<label class="opt" for="concerns_7"><input type="checkbox" id="concerns_7" name="concerns" value="None" data-exclusive="1"><span>None</span></label>
+<label class="opt" for="concerns_8"><input type="checkbox" id="concerns_8" name="concerns" value="Other (please state)" data-other="concerns_other"><span>Other (please state)</span></label>
+<div class="other-wrap" id="concerns_other_wrap" hidden><label class="sr" for="concerns_other">Please state</label><input type="text" id="concerns_other" name="concerns_other" placeholder="Please state" maxlength="300"></div>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+<fieldset class="q" data-check-group="help_areas" data-min="1" data-max="3">
+<legend><span class="num">13.</span> Which areas would you most like help with? Tick up to three.</legend>
+<div class="opts">
+<label class="opt" for="help_areas_0"><input type="checkbox" id="help_areas_0" name="help_areas" value="Setting up Claude and Projects"><span>Setting up Claude and Projects</span></label>
+<label class="opt" for="help_areas_1"><input type="checkbox" id="help_areas_1" name="help_areas" value="Writing clear instructions and prompts"><span>Writing clear instructions and prompts</span></label>
+<label class="opt" for="help_areas_2"><input type="checkbox" id="help_areas_2" name="help_areas" value="Report writing"><span>Report writing</span></label>
+<label class="opt" for="help_areas_3"><input type="checkbox" id="help_areas_3" name="help_areas" value="Lesson planning"><span>Lesson planning</span></label>
+<label class="opt" for="help_areas_4"><input type="checkbox" id="help_areas_4" name="help_areas" value="Creating and adapting resources"><span>Creating and adapting resources</span></label>
+<label class="opt" for="help_areas_5"><input type="checkbox" id="help_areas_5" name="help_areas" value="Emails and communication"><span>Emails and communication</span></label>
+<label class="opt" for="help_areas_6"><input type="checkbox" id="help_areas_6" name="help_areas" value="Anonymising pupil information"><span>Anonymising pupil information</span></label>
+<label class="opt" for="help_areas_7"><input type="checkbox" id="help_areas_7" name="help_areas" value="Other (please state)" data-other="help_other"><span>Other (please state)</span></label>
+<div class="other-wrap" id="help_other_wrap" hidden><label class="sr" for="help_other">Please state</label><input type="text" id="help_other" name="help_other" placeholder="Please state" maxlength="300"></div>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+<fieldset class="q">
+<legend><span class="num">14.</span> How would you prefer to learn?</legend>
+<div class="opts">
+<label class="opt" for="learning_preference_0"><input type="radio" id="learning_preference_0" name="learning_preference" value="Short videos of two to three minutes" required><span>Short videos of two to three minutes</span></label>
+<label class="opt" for="learning_preference_1"><input type="radio" id="learning_preference_1" name="learning_preference" value="Written guides with example prompts"><span>Written guides with example prompts</span></label>
+<label class="opt" for="learning_preference_2"><input type="radio" id="learning_preference_2" name="learning_preference" value="A drop-in session"><span>A drop-in session</span></label>
+<label class="opt" for="learning_preference_3"><input type="radio" id="learning_preference_3" name="learning_preference" value="One-to-one support"><span>One-to-one support</span></label>
+<label class="opt" for="learning_preference_4"><input type="radio" id="learning_preference_4" name="learning_preference" value="Working alongside a colleague"><span>Working alongside a colleague</span></label>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+</section>
+
+<section>
+<h2><span class="sec">Section F</span> Sharing good practice</h2>
+<fieldset class="q">
+<legend><span class="num">15.</span> Is there anything you use AI for that works well and that colleagues might benefit from? Please describe it briefly.</legend>
+<label class="sr" for="good_practice">Your answer</label>
+<textarea id="good_practice" name="good_practice" rows="5" maxlength="3000"></textarea>
+</fieldset>
+<fieldset class="q">
+<legend><span class="num">16.</span> Would you be willing to share this with colleagues, for example in a short video or a quick demonstration?</legend>
+<div class="opts">
+<label class="opt" for="willing_to_share_0"><input type="radio" id="willing_to_share_0" name="willing_to_share" value="Yes" required><span>Yes</span></label>
+<label class="opt" for="willing_to_share_1"><input type="radio" id="willing_to_share_1" name="willing_to_share" value="Maybe"><span>Maybe</span></label>
+<label class="opt" for="willing_to_share_2"><input type="radio" id="willing_to_share_2" name="willing_to_share" value="No"><span>No</span></label>
+</div>
+<p class="err" role="alert"></p>
+</fieldset>
+<fieldset class="q">
+<legend><span class="num">17.</span> Is there anything else you would like to tell us about AI and your work?</legend>
+<label class="sr" for="anything_else">Your answer</label>
+<textarea id="anything_else" name="anything_else" rows="5" maxlength="3000"></textarea>
+</fieldset>
+</section>
+
+      <div class="submit-row">
+        <button type="submit" id="submitBtn">Submit survey</button>
+        <p class="form-err" id="formErr" role="alert"></p>
+      </div>
+    </form>
+
+    <div class="thanks" id="thanks" tabindex="-1">
+      <h2>Thank you</h2>
+      <p>Thank you for your time. The results will shape the support we offer this year.</p>
+      <p><a class="home-btn" href="/">Back to all staff surveys</a></p>
+    </div>
+  </div>
+</main>
+<footer><a href="/">Willington Prep staff surveys</a></footer>
+
+<script>
+(function () {
+  var form = document.getElementById('survey');
+  var bar = document.getElementById('bar');
+  var formErr = document.getElementById('formErr');
+  var btn = document.getElementById('submitBtn');
+
+  // "Other (please state)" text boxes
+  form.querySelectorAll('input[data-other]').forEach(function (cb) {
+    var wrap = document.getElementById(cb.dataset.other + '_wrap');
+    var txt = document.getElementById(cb.dataset.other);
+    function sync() { wrap.hidden = !cb.checked; if (!cb.checked) txt.value = ''; }
+    cb.addEventListener('change', function () { sync(); if (cb.checked) txt.focus(); });
+    sync();
+  });
+
+  // "None" is exclusive within its group
+  form.querySelectorAll('fieldset[data-check-group]').forEach(function (fs) {
+    var boxes = fs.querySelectorAll('input[type=checkbox]');
+    var max = parseInt(fs.dataset.max || '0', 10);
+    boxes.forEach(function (b) {
+      b.addEventListener('change', function () {
+        if (!b.checked) return;
+        if (b.dataset.exclusive) {
+          boxes.forEach(function (o) { if (o !== b && o.checked) { o.checked = false; o.dispatchEvent(new Event('change')); } });
+        } else {
+          boxes.forEach(function (o) { if (o.dataset.exclusive && o.checked) o.checked = false; });
+        }
+        if (max) {
+          var n = fs.querySelectorAll('input[type=checkbox]:checked').length;
+          if (n > max) {
+            b.checked = false; b.dispatchEvent(new Event('change'));
+            showErr(fs, 'Please tick no more than ' + max + '.');
+          }
+        }
+      });
+    });
+  });
+
+  function showErr(fs, msg) {
+    var e = fs.querySelector('.err');
+    if (e) e.textContent = msg;
+    fs.classList.toggle('invalid', !!msg);
+  }
+
+  function radioNames(fs) {
+    var names = [];
+    fs.querySelectorAll('input[type=radio]').forEach(function (r) { if (names.indexOf(r.name) < 0) names.push(r.name); });
+    return names;
+  }
+  function answered(name) { return !!form.querySelector('input[name="' + name + '"]:checked'); }
+
+  function checkFieldset(fs) {
+    if (fs.dataset.checkGroup) {
+      var n = fs.querySelectorAll('input[type=checkbox]:checked').length;
+      var min = parseInt(fs.dataset.min || '0', 10), max = parseInt(fs.dataset.max || '0', 10);
+      if (n < min) return 'Please tick at least one option.';
+      if (max && n > max) return 'Please tick no more than ' + max + '.';
+      var other = fs.querySelector('input[data-other]:checked');
+      if (other && !document.getElementById(other.dataset.other).value.trim()) return 'Please state what "Other" refers to.';
+      return '';
+    }
+    var names = radioNames(fs);
+    if (!names.length) return '';
+    var missing = names.filter(function (nm) { return !answered(nm); });
+    fs.querySelectorAll('.grid-row').forEach(function (row) {
+      var nm = row.querySelector('input').name;
+      row.classList.toggle('missing', missing.indexOf(nm) >= 0);
+    });
+    if (!missing.length) return '';
+    return names.length > 1 ? 'Please choose an answer for every row.' : 'Please choose an answer.';
+  }
+
+  function requiredSets() {
+    return Array.prototype.filter.call(form.querySelectorAll('fieldset.q'), function (fs) {
+      return fs.dataset.checkGroup || fs.querySelector('input[type=radio]');
+    });
+  }
+
+  function updateProgress() {
+    var sets = requiredSets(), done = 0;
+    sets.forEach(function (fs) {
+      if (fs.dataset.checkGroup) { if (fs.querySelector('input[type=checkbox]:checked')) done++; }
+      else if (radioNames(fs).every(answered)) done++;
+    });
+    bar.style.width = Math.round(done / sets.length * 100) + '%';
+  }
+
+  form.addEventListener('change', function (ev) {
+    var fs = ev.target.closest('fieldset.q');
+    if (fs && fs.classList.contains('invalid')) showErr(fs, checkFieldset(fs));
+    updateProgress();
+  });
+  form.addEventListener('input', function (ev) {
+    var fs = ev.target.closest('fieldset.q');
+    if (fs && fs.classList.contains('invalid')) showErr(fs, checkFieldset(fs));
+  });
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    formErr.textContent = '';
+    var first = null;
+    requiredSets().forEach(function (fs) {
+      var msg = checkFieldset(fs);
+      showErr(fs, msg);
+      if (msg && !first) first = fs;
+    });
+    if (first) {
+      formErr.textContent = 'Some questions still need an answer. They are highlighted above.';
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // Combine ticked boxes into one value per question so each shows as a single column in Netlify's export
+    var fd = new FormData(form), params = new URLSearchParams(), seen = {};
+    fd.forEach(function (_, key) {
+      if (seen[key]) return; seen[key] = true;
+      params.append(key, fd.getAll(key).join('; '));
+    });
+
+    btn.disabled = true; btn.textContent = 'Sending...';
+    fetch(window.location.pathname || '/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    }).then(function (res) {
+      if (!res.ok) throw new Error('Status ' + res.status);
+      document.getElementById('page').classList.add('done');
+      bar.style.width = '100%';
+      window.scrollTo(0, 0);
+      document.getElementById('thanks').focus();
+    }).catch(function (e) {
+      formErr.textContent = 'Sorry, your answers could not be sent (' + e.message + '). Please try again, or let the office know.';
+      btn.disabled = false; btn.textContent = 'Submit survey';
+    });
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
